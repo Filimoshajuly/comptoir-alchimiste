@@ -1,0 +1,32 @@
+# Grafana, avec les trois sources de données déjà déclarées.
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        url: http://prometheus-server.observabilite
+        isDefault: true
+      - name: Loki
+        uid: loki
+        type: loki
+        url: http://loki.observabilite:3100
+      - name: Tempo
+        uid: tempo
+        type: tempo
+        url: http://tempo.observabilite:3200
+        jsonData:
+          tracesToLogsV2:          # d'une trace, sauter aux logs du même service
+            datasourceUid: loki
+            filterByTraceID: true
+          serviceMap:
+            datasourceUid: prometheus
+# Tableaux de bord « en code » : Grafana charge tout ConfigMap portant
+# le label grafana_dashboard=1, dans n'importe quel namespace.
+sidecar:
+  dashboards:
+    enabled: true
+    label: grafana_dashboard
+    labelValue: "1"
+    searchNamespace: ALL

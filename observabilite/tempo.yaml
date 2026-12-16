@@ -1,0 +1,4 @@
+# Tempo en un seul binaire : reçoit les traces en OTLP (ports 4317 et 4318).
+# Les valeurs par défaut du chart suffisent ; on fixe seulement la rétention.
+tempo:
+  retention: 24h

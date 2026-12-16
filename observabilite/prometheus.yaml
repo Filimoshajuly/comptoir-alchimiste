@@ -1,0 +1,15 @@
+# Prometheus seul, qui accepte les métriques poussées en OTLP.
+server:
+  extraFlags:
+    - web.enable-otlp-receiver   # active /api/v1/otlp/v1/metrics
+  persistentVolume:
+    size: 2Gi
+# On coupe tout ce dont le cours n'a pas besoin
+alertmanager:
+  enabled: false
+kube-state-metrics:
+  enabled: false
+prometheus-node-exporter:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false

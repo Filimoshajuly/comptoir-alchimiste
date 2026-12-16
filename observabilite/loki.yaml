@@ -1,0 +1,29 @@
+# Loki en mode monolithique : un seul pod, stockage sur disque local.
+# Suffisant pour un cours, à ne pas utiliser en production.
+deploymentMode: SingleBinary
+loki:
+  auth_enabled: false          # pas de multi-locataire : plus simple pour Grafana
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: filesystem
+  useTestSchema: true          # schéma par défaut fourni par le chart
+singleBinary:
+  replicas: 1
+read:
+  replicas: 0
+write:
+  replicas: 0
+backend:
+  replicas: 0
+# Composants annexes désactivés pour économiser la mémoire de minikube
+gateway:
+  enabled: false
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false
+lokiCanary:
+  enabled: false
+test:
+  enabled: false

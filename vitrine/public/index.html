@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Le Comptoir de l'Alchimiste</title>
+  <style>
+    body { font-family: Georgia, serif; background: #1d1626; color: #f3e9d2; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+    h1 { color: #d9a441; } select, button { font: inherit; padding: .3rem .6rem; }
+    button { background: #6b3fa0; color: #fff; border: 0; border-radius: .3rem; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+    td, th { padding: .3rem; border-bottom: 1px solid #3d3150; text-align: left; }
+    .prete { color: #7fd17f; } .explosee { color: #ff6b5b; } .en_cours { color: #d9a441; }
+  </style>
+</head>
+<body>
+  <h1>⚗️ Le Comptoir de l'Alchimiste</h1>
+  <p>Choisissez votre potion et son ingrédient secret. Le chaudron fait de son mieux.</p>
+  <select id="potion"></select>
+  <select id="ingredient"></select>
+  <button id="commander">Commander</button>
+  <p id="message"></p>
+  <table>
+    <thead><tr><th>N°</th><th>Potion</th><th>Ingrédient</th><th>Statut</th></tr></thead>
+    <tbody id="commandes"></tbody>
+  </table>
+  <script>
+    const remplir = (id, valeurs) =>
+      document.getElementById(id).innerHTML = valeurs.map(v => `<option>${v}</option>`).join("");
+
+    async function rafraichir() {
+      const commandes = await (await fetch("/api/commandes")).json();
+      document.getElementById("commandes").innerHTML = commandes.map(c =>
+        `<tr><td>${c.id}</td><td>${c.potion}</td><td>${c.ingredient}</td>
+         <td class="${c.statut}">${{ prete: "✨ prête", explosee: "💥 explosée", en_cours: "🔥 au feu" }[c.statut]}</td></tr>`
+      ).join("");
+    }
+
+    document.getElementById("commander").onclick = async () => {
+      document.getElementById("message").textContent = "Le chaudron bouillonne…";
+      const r = await fetch("/api/commandes", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ potion: potion.value, ingredient: ingredient.value }),
+      });
+      const c = await r.json();
+      document.getElementById("message").textContent =
+        c.statut === "prete" ? "✨ Votre potion est prête !" : "💥 Le chaudron a explosé…";
+      rafraichir();
+    };
+
+    fetch("/api/catalogue").then(r => r.json()).then(c => {
+      remplir("potion", c.potions);
+      remplir("ingredient", c.ingredients);
+    });
+    rafraichir();
+    setInterval(rafraichir, 3000);
+  </script>
+</body>
+</html>

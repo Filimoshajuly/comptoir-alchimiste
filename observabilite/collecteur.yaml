@@ -1,0 +1,33 @@
+# Collecteur OpenTelemetry : la porte d'entrée unique de la télémétrie.
+# Les applications lui envoient tout en OTLP ; il trie et redistribue.
+mode: deployment
+fullnameOverride: collecteur       # le Service s'appellera simplement « collecteur »
+image:
+  repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib
+ports:                             # on n'expose que l'OTLP
+  jaeger-compact: {enabled: false}
+  jaeger-thrift: {enabled: false}
+  jaeger-grpc: {enabled: false}
+  zipkin: {enabled: false}
+config:
+  receivers:
+    jaeger: null
+    zipkin: null
+  exporters:
+    otlp_http/loki:                # logs  -> Loki
+      endpoint: http://loki.observabilite:3100/otlp
+    otlp_grpc/tempo:                  # traces -> Tempo
+      endpoint: tempo.observabilite:4317
+      tls:
+        insecure: true
+    otlp_http/prometheus:          # métriques -> Prometheus
+      endpoint: http://prometheus-server.observabilite/api/v1/otlp
+  service:
+    pipelines:
+      logs:
+        exporters: [otlp_http/loki]
+      traces:
+        receivers: [otlp]
+        exporters: [otlp_grpc/tempo]
+      metrics:
+        exporters: [otlp_http/prometheus]
