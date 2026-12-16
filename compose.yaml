@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: alchimiste
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: comptoir
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "alchimiste", "-d", "comptoir"]
+      interval: 2s
+      retries: 15
+
+  chaudron:
+    build: chaudron
+    image: comptoir-alchimiste/chaudron:1.0
+
+  comptoir:
+    build: comptoir
+    image: comptoir-alchimiste/comptoir:1.0
+    environment:
+      CHAUDRON_URL: http://chaudron:8080
+      PGHOST: postgres
+      PGUSER: alchimiste
+      PGPASSWORD: secret
+      PGDATABASE: comptoir
+      OTEL_SDK_DISABLED: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      chaudron:
+        condition: service_started
+
+  vitrine:
+    build: vitrine
+    image: comptoir-alchimiste/vitrine:1.0
+    environment:
+      COMPTOIR_URL: http://comptoir:8000
+      CLIENT_AUTO: "true"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - comptoir
